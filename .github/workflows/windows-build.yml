@@ -1,9 +1,8 @@
-name: Windows Build
+name: Windows source tests
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -17,7 +16,7 @@ concurrency:
 
 jobs:
   test-build-package:
-    name: Test, build, package
+    name: Source regression tests
     runs-on: windows-latest
     timeout-minutes: 20
 
@@ -46,43 +45,18 @@ jobs:
           Write-Host "Node.js browser syntax checker:"
           node --version
 
-      - name: Run canonical Windows build
+      - name: Install source dependencies and test
         shell: pwsh
         run: |
-          .\build.ps1
+          python -m pip install -r requirements.txt
+          if ($LASTEXITCODE -ne 0) { throw "Dependency installation failed." }
+          python -m unittest discover -s tests -v
+          if ($LASTEXITCODE -ne 0) { throw "Regression tests failed." }
+          python -m compileall -q main.py src tests
+          if ($LASTEXITCODE -ne 0) { throw "Source compilation check failed." }
 
       - name: Exercise actual Qt desktop with Advanced Spot positions
         shell: pwsh
         env:
           QT_QPA_PLATFORM: offscreen
         run: python -m scripts.desktop_integration_check
-
-      - name: Verify packaged checksum
-        shell: pwsh
-        run: |
-          $hashFile = Get-ChildItem dist\*.sha256 | Select-Object -First 1
-          if (-not $hashFile) { throw "Missing SHA-256 file." }
-
-          $line = (Get-Content $hashFile.FullName -Raw).Trim()
-          $parts = $line -split "\s+", 2
-          if ($parts.Count -ne 2) { throw "Malformed checksum file." }
-
-          $expected = $parts[0].ToLowerInvariant()
-          $zipPath = Join-Path "dist" $parts[1]
-          if (-not (Test-Path $zipPath)) { throw "Checksum target missing: $zipPath" }
-
-          $actual = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($actual -ne $expected) { throw "SHA-256 verification failed." }
-
-          Write-Host "Checksum verified: $actual" -ForegroundColor Green
-
-      - name: Upload Windows build
-        uses: actions/upload-artifact@v4
-        with:
-          name: AutonomousCapitalLab-Windows-${{ github.run_number }}
-          path: |
-            dist/*.exe
-            dist/*.zip
-            dist/*.sha256
-          if-no-files-found: error
-          retention-days: 30
