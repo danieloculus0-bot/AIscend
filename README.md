@@ -243,7 +243,6 @@ Prove actual order/fill reconciliation, fee/slippage accounting and reproducible
 
 ## Documentation
 
-- [Public AIscend demo](https://danieloculus0-bot.github.io/BEAN/aiscend.html)
 - [**Original complete README: earlier designs, experiments, full setup and history**](docs/archive/README_2026-10-20_before_refresh.md)
 
 Older milestones have been archived rather than presented as current build capabilities.
