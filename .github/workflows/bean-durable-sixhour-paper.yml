@@ -1,21 +1,7 @@
 name: BEAN Durable Six-Hour Public Paper Evidence
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - ".github/workflows/bean-durable-sixhour-paper.yml"
-      - "scripts/bean_forward_hosted.py"
-      - "tests/test_bean_forward_hosted.py"
-      - "src/bean_sixhour_forward.py"
-  # Hosted ledger was initialized on 2026-10-25. Never bootstrap a replacement.
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/bean-durable-sixhour-paper.yml"
   workflow_dispatch:
-  schedule:
-    - cron: "12 */6 * * *"
 
 # PRs only get read-only offline regressions. Never write evidence from a PR.
 permissions:
